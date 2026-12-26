@@ -1,0 +1,32 @@
+# Dependencies & Web build
+node_modules/
+dist/
+.vite/
+
+# Android build artifacts & local SDK path
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+android/app/src/main/assets/public/
+*.iml
+.idea/
+.gradle/
+
+# Local release binaries (distributed via GitHub Releases)
+release/*.apk
+release/*.aab
+*.keystore
+*.jks
+
+# Local art processing temp files
+scripts/asset_manifest.json
+scripts/items_preview.png
+
+# OS / Editor / Logs
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Kıl Payı</string>
+    <string name="title_activity_main">Kıl Payı</string>
+    <string name="package_name">com.kilpayi.game</string>
+    <string name="custom_url_scheme">com.kilpayi.game</string>
+</resources>
