@@ -15,6 +15,7 @@ import type { PlayerProfile } from '../types/game';
 interface LivesModalProps {
   profile: PlayerProfile;
   countdownLabel: string;
+  hasPendingOrder?: boolean;
   onClose: () => void;
   onBuyLifeWithCoins: () => void;
   onGrantAdLife: () => void;
@@ -23,6 +24,7 @@ interface LivesModalProps {
 export function LivesModal({
   profile,
   countdownLabel,
+  hasPendingOrder = false,
   onClose,
   onBuyLifeWithCoins,
   onGrantAdLife,
@@ -216,6 +218,16 @@ export function LivesModal({
                 <span style={{ textAlign: 'center', fontSize: 12.5, fontWeight: 700, color: 'var(--sage-dark)' }}>
                   Hakların tamamen dolu! Atölyeye dönüp siparişlere devam edebilirsin.
                 </span>
+              )}
+
+              {profile.lives > 0 && (
+                <button
+                  type="button"
+                  className="btn-brass lives-action-btn"
+                  onClick={onClose}
+                >
+                  {hasPendingOrder ? 'OYUNA DEVAM ET' : 'ATÖLYEYE DÖN'}
+                </button>
               )}
             </div>
           )}

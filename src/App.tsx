@@ -440,6 +440,11 @@ export default function App() {
           handleNextOrder();
           return;
         }
+        if (phaseRef.current === 'result') {
+          e.preventDefault();
+          handleNextOrder();
+          return;
+        }
         e.preventDefault();
         if (phaseRef.current === 'idle_ready') {
           if (profileRef.current.lives <= 0) {
@@ -453,7 +458,7 @@ export default function App() {
         }
       } else if (e.code === 'Enter' && !e.repeat) {
         if (shopOpen || leaderboardOpen || livesOpen || ruleAnnouncement || helpOpen || specialModalOpen) return;
-        if (lastResult) {
+        if (lastResult || phaseRef.current === 'result') {
           e.preventDefault();
           handleNextOrder();
         } else if (phaseRef.current === 'ready_to_box') {
@@ -638,8 +643,11 @@ export default function App() {
   const handleBuyLifeWithCoins = useCallback(() => {
     const current = profileRef.current;
     if (current.coins < LIFE_COIN_COST) return;
-    const res = grantOneLife(current.lives, current.lastLifeRegenAt, Date.now());
+    const nowMs = Date.now();
+    const res = grantOneLife(current.lives, current.lastLifeRegenAt, nowMs);
     if (!res.granted) return;
+    const synced = syncLives(res.lives, res.lastLifeRegenAt, nowMs);
+    setMsUntilNextLife(synced.msUntilNextLife);
     commitProfile({
       ...current,
       coins: current.coins - LIFE_COIN_COST,
@@ -650,14 +658,59 @@ export default function App() {
 
   const handleGrantAdLife = useCallback(() => {
     const current = profileRef.current;
-    const res = grantOneLife(current.lives, current.lastLifeRegenAt, Date.now());
+    const nowMs = Date.now();
+    const res = grantOneLife(current.lives, current.lastLifeRegenAt, nowMs);
     if (!res.granted) return;
+    const synced = syncLives(res.lives, res.lastLifeRegenAt, nowMs);
+    setMsUntilNextLife(synced.msUntilNextLife);
     commitProfile({
       ...current,
       lives: res.lives,
       lastLifeRegenAt: res.lastLifeRegenAt,
     });
   }, [commitProfile]);
+
+  const handleCloseLives = useCallback(() => {
+    setLivesOpen(false);
+    if (
+      phaseRef.current === 'result' &&
+      !lastResult &&
+      profileRef.current.lives > 0
+    ) {
+      handleNextOrder();
+    }
+  }, [handleNextOrder, lastResult]);
+
+  // Safety net: if a pending result screen is closed (or auto-regen grants a life)
+  // while phase is still 'result' and no modals are open, automatically advance to a new order.
+  useEffect(() => {
+    if (
+      screen === 'workshop' &&
+      phase === 'result' &&
+      !lastResult &&
+      !livesOpen &&
+      !shopOpen &&
+      !leaderboardOpen &&
+      !helpOpen &&
+      !specialModalOpen &&
+      !ruleAnnouncement &&
+      profile.lives > 0
+    ) {
+      handleNextOrder();
+    }
+  }, [
+    handleNextOrder,
+    helpOpen,
+    lastResult,
+    leaderboardOpen,
+    livesOpen,
+    phase,
+    profile.lives,
+    ruleAnnouncement,
+    screen,
+    shopOpen,
+    specialModalOpen,
+  ]);
 
   const currentTier = useMemo(
     () => getTierConfig(profile.shopTier),
@@ -797,6 +850,7 @@ export default function App() {
               onStopSpool={handleStopSpool}
               onBoxAndWrap={handleBoxAndWrap}
               onNeedLives={() => setLivesOpen(true)}
+              onNextOrder={handleNextOrder}
             />
           )}
 
@@ -856,7 +910,8 @@ export default function App() {
             <LivesModal
               profile={profile}
               countdownLabel={countdownLabel}
-              onClose={() => setLivesOpen(false)}
+              hasPendingOrder={phase === 'result' && !lastResult}
+              onClose={handleCloseLives}
               onBuyLifeWithCoins={handleBuyLifeWithCoins}
               onGrantAdLife={handleGrantAdLife}
             />

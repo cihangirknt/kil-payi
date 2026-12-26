@@ -24,6 +24,7 @@ interface ControlsOverlayProps {
   onStopSpool: () => void;
   onBoxAndWrap: () => void;
   onNeedLives: () => void;
+  onNextOrder?: () => void;
 }
 
 function getWrapModeLabel(mode: WrapMode): string {
@@ -58,6 +59,7 @@ export function ControlsOverlay({
   onStopSpool,
   onBoxAndWrap,
   onNeedLives,
+  onNextOrder,
 }: ControlsOverlayProps) {
   const holdingRef = useRef(false);
   const [isTouchOrCompact, setIsTouchOrCompact] = useState<boolean>(detectTouchOrCompact);
@@ -126,6 +128,7 @@ export function ControlsOverlay({
   const showHoldButton = phase === 'idle_ready' || phase === 'spooling';
   const showBoxButton = phase === 'ready_to_box';
   const isBusy = phase === 'snipping' || phase === 'wrapping';
+  const showResultRecovery = phase === 'result';
 
   return (
     <div className="controls-overlay" aria-label="Oyun kontrolleri">
@@ -242,6 +245,40 @@ export function ControlsOverlay({
             <Scissors size={18} color="#E0B45A" />
             <span>{phase === 'snipping' ? 'Makas kesiyor...' : 'Özenle paketleniyor...'}</span>
           </div>
+        )}
+
+        {showResultRecovery && lives <= 0 && (
+          <>
+            <span className="action-hint">Hak bitti • Dokunarak yenile</span>
+            <button
+              type="button"
+              className="btn-wax btn-hold-string"
+              onClick={onNeedLives}
+            >
+              <span className="btn-main-label" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <Scissors size={22} />
+                HAK YENİLE
+              </span>
+              <span className="btn-sub-label">0/5 HAK</span>
+            </button>
+          </>
+        )}
+
+        {showResultRecovery && lives > 0 && onNextOrder && (
+          <>
+            <span className="action-hint">Yeni sipariş hazır</span>
+            <button
+              type="button"
+              className="btn-brass btn-box-ready"
+              onClick={onNextOrder}
+            >
+              <span className="btn-main-label" style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <PackageCheck size={23} />
+                YENİ SİPARİŞ
+              </span>
+              <span className="btn-sub-label">DOKUN</span>
+            </button>
+          </>
         )}
       </div>
     </div>

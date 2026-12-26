@@ -295,6 +295,23 @@ describe('livesManager', () => {
     expect(toFull).toEqual({ lives: 5, lastLifeRegenAt: null, granted: true });
   });
 
+  it('grants one life from 0 -> 1 preserving active regen timer and 4 -> 5 clearing timer', () => {
+    const start = 1_000_000;
+    const now = start + 3 * 60 * 1000;
+
+    const fromZero = grantOneLife(0, start, now);
+    expect(fromZero).toEqual({ lives: 1, lastLifeRegenAt: start, granted: true });
+    const syncedFromOne = syncLives(fromZero.lives, fromZero.lastLifeRegenAt, now);
+    expect(syncedFromOne.lives).toBe(1);
+    expect(syncedFromOne.msUntilNextLife).toBe(17 * 60 * 1000);
+
+    const fromFour = grantOneLife(4, start, now);
+    expect(fromFour).toEqual({ lives: 5, lastLifeRegenAt: null, granted: true });
+    const syncedFromFive = syncLives(fromFour.lives, fromFour.lastLifeRegenAt, now);
+    expect(syncedFromFive.lives).toBe(5);
+    expect(syncedFromFive.msUntilNextLife).toBe(0);
+  });
+
   it('formats countdown as MM:SS', () => {
     expect(formatCountdown(0)).toBe('00:00');
     expect(formatCountdown(5000)).toBe('00:05');
